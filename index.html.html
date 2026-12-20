@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nkosi Courier - Finance Tracker</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0B2545;
+            --navy-light: #133B6B;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bg-navy { background-color: var(--navy); }
+        .text-navy { color: var(--navy); }
+        .border-navy { border-color: var(--navy); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-900 antialiased min-h-screen flex flex-col">
+
+    <!-- Sticky Dark Navy Header -->
+    <header class="sticky top-0 z-30 bg-navy text-white shadow-md">
+        <div class="w-full max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                    <!-- Delivery Truck Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="3" width="15" height="13" rx="2" ry="2"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="headerBusinessName" class="text-base font-extrabold tracking-tight truncate leading-tight">Nkosi Courier</h1>
+                    <p class="text-[11px] text-slate-300 font-medium truncate">Simple Finance Tracker • ZAR</p>
+                </div>
+            </div>
+            <button id="headerQuickAddBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center gap-1 shrink-0 whitespace-nowrap">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Scrollable Container (max-w-md centered, comfortable bottom padding) -->
+    <main class="w-full max-w-md mx-auto flex-1 px-4 pt-4 pb-28 space-y-4">
+
+        <!-- ==================== TAB 1: HOME (DASHBOARD) ==================== -->
+        <section id="tab-home" class="space-y-4 animate-fade-in">
+
+            <!-- Period Switcher: Daily | Weekly | Monthly -->
+            <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 space-y-2.5">
+                <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl" role="tablist">
+                    <button type="button" data-period="daily" class="period-btn py-2 rounded-lg text-xs font-bold transition text-slate-600">Daily</button>
+                    <button type="button" data-period="weekly" class="period-btn py-2 rounded-lg text-xs font-bold transition bg-navy text-white shadow-sm">Weekly</button>
+                    <button type="button" data-period="monthly" class="period-btn py-2 rounded-lg text-xs font-bold transition text-slate-600">Monthly</button>
+                </div>
+
+                <!-- Navigator Arrows -->
+                <div class="flex items-center justify-between gap-2">
+                    <button id="prevPeriodBtn" aria-label="Previous period" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center active:scale-95 transition shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <div class="flex-1 text-center min-w-0">
+                        <div id="periodDisplayLabel" class="text-sm font-bold text-slate-900 truncate">14 Dec – 20 Dec 2026</div>
+                        <input type="date" id="dashboardDatePicker" class="text-[11px] font-medium text-slate-500 bg-transparent border-0 focus:outline-none text-center cursor-pointer mt-0.5">
+                        <input type="month" id="dashboardMonthPicker" class="hidden text-[11px] font-medium text-slate-500 bg-transparent border-0 focus:outline-none text-center cursor-pointer mt-0.5">
+                    </div>
+                    <button id="nextPeriodBtn" aria-label="Next period" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center active:scale-95 transition shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Highlight Card: ESTIMATED PROFIT -->
+            <div class="bg-navy text-white rounded-3xl p-5 shadow-lg shadow-slate-900/15">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Estimated Profit</span>
+                    <span id="dashProfitBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 whitespace-nowrap">Loss</span>
+                </div>
+                <div id="dashEstProfit" class="text-4xl font-extrabold tracking-tight tabular-nums whitespace-nowrap mb-1">-R 161.54</div>
+                <p class="text-[11px] text-slate-300/90 leading-snug">
+                    Earnings − Expenses − Losses − Fixed Costs Share
+                </p>
+            </div>
+
+            <!-- Compact 3-Column Summary Cards: Cash In | Cash Out | Net Cash -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 text-center">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">Cash In</div>
+                    <div id="cashInVal" class="text-sm font-extrabold text-emerald-700 tabular-nums whitespace-nowrap">R 0.00</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 text-center">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">Cash Out</div>
+                    <div id="cashOutVal" class="text-sm font-extrabold text-rose-600 tabular-nums whitespace-nowrap">R 0.00</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 text-center">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1">Net Cash</div>
+                    <div id="netCashVal" class="text-sm font-extrabold text-slate-900 tabular-nums whitespace-nowrap">R 0.00</div>
+                </div>
+            </div>
+
+            <!-- Earnings & Operations Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-navy mb-2.5">Earnings &amp; Operations</h2>
+                <div class="divide-y divide-slate-100 text-sm">
+                    <div class="py-2 flex items-center justify-between gap-2">
+                        <span class="text-slate-600 font-medium">Delivery Earnings</span>
+                        <span id="opsEarnings" class="font-bold text-slate-900 tabular-nums whitespace-nowrap">R 0.00</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between gap-2">
+                        <span class="text-slate-600 font-medium">Payments Received</span>
+                        <span id="opsPayments" class="font-bold text-emerald-700 tabular-nums whitespace-nowrap">R 0.00</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between gap-2">
+                        <span class="text-slate-600 font-medium">Operating Expenses</span>
+                        <span id="opsExpenses" class="font-bold text-rose-600 tabular-nums whitespace-nowrap">R 0.00</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between gap-2">
+                        <span class="text-slate-600 font-medium">Losses</span>
+                        <span id="opsLosses" class="font-bold text-rose-700 tabular-nums whitespace-nowrap">R 0.00</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between gap-2">
+                        <span class="text-slate-600 font-medium">Fixed Costs Share</span>
+                        <span id="opsFixedShare" class="font-bold text-slate-700 tabular-nums whitespace-nowrap">R 161.54</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simple SVG Bar Chart: Money In vs Money Out vs Profit -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-navy">Money In vs Out vs Profit</h2>
+                    <span id="chartPeriodBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase whitespace-nowrap">This Week</span>
+                </div>
+                <div id="dashBarChart" class="w-full h-40 flex items-center justify-center"></div>
+            </div>
+
+            <!-- Expenses by Category -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-navy">Expenses by Category</h2>
+                    <span id="expTotalBadge" class="text-xs font-extrabold text-slate-900 tabular-nums whitespace-nowrap">Total: R 0.00</span>
+                </div>
+                <div id="expenseBreakdownList" class="space-y-3"></div>
+            </div>
+
+            <!-- Wages Breakdown -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-navy mb-2.5">Wages Breakdown</h2>
+                <div class="divide-y divide-slate-100 text-sm">
+                    <div class="py-2 flex items-center justify-between gap-3">
+                        <span id="wagesEmp1Label" class="text-slate-700 font-medium truncate">Employee 1</span>
+                        <span id="wagesEmp1Amount" class="font-bold text-slate-900 tabular-nums whitespace-nowrap shrink-0">R 0.00</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between gap-3">
+                        <span id="wagesEmp2Label" class="text-slate-700 font-medium truncate">Employee 2</span>
+                        <span id="wagesEmp2Amount" class="font-bold text-slate-900 tabular-nums whitespace-nowrap shrink-0">R 0.00</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between gap-3">
+                        <span class="text-slate-600 font-medium truncate">Unassigned</span>
+                        <span id="wagesUnassignedAmount" class="font-bold text-slate-900 tabular-nums whitespace-nowrap shrink-0">R 0.00</span>
+                    </div>
+                    <div class="pt-2.5 flex items-center justify-between gap-3">
+                        <span class="font-extrabold text-slate-900">Total Wages</span>
+                        <span id="wagesTotalAmount" class="font-extrabold text-navy tabular-nums whitespace-nowrap shrink-0">R 0.00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: HISTORY (TRANSACTIONS) ==================== -->
+        <section id="tab-history" class="hidden space-y-3.5 animate-fade-in">
+            <!-- Search & Add -->
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input id="txSearchInput" type="search" placeholder="Search note, category, employee..." class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy shadow-sm">
+                </div>
+                <button id="openAddModalBtn" class="px-3.5 py-2.5 rounded-xl bg-navy text-white text-sm font-bold shadow-sm active:scale-95 transition shrink-0 whitespace-nowrap">+ Add</button>
+            </div>
+
+            <!-- Filter Chips -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <button data-tx-filter="ALL" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-navy text-white whitespace-nowrap shadow-sm transition">All</button>
+                <button data-tx-filter="EARNING" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">Earning</button>
+                <button data-tx-filter="PAYMENT" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">Payment</button>
+                <button data-tx-filter="EXPENSE" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">Expense</button>
+                <button data-tx-filter="LOSS" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">Loss</button>
+            </div>
+
+            <div class="flex items-center justify-between px-1">
+                <span id="txCountLabel" class="text-xs font-semibold text-slate-500">0 entries</span>
+                <button id="txExportCsvShortcut" class="text-xs font-bold text-navy underline underline-offset-2 whitespace-nowrap">Export CSV</button>
+            </div>
+
+            <div id="transactionsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: MONTHLY REPORT ==================== -->
+        <section id="tab-monthly" class="hidden space-y-4 animate-fade-in">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-navy">12-Month Report</h2>
+                        <p class="text-[11px] text-slate-500">Monthly earnings, cash in, expenses &amp; profit</p>
+                    </div>
+                    <button id="exportMonthlyCsvBtn" class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold shadow-sm active:scale-95 transition whitespace-nowrap">Export CSV</button>
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <label for="reportStartMonthInput" class="text-xs font-bold text-slate-600">First month</label>
+                    <input type="month" id="reportStartMonthInput" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy">
+                </div>
+            </div>
+
+            <!-- Trend Chart -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy mb-2">Monthly Profit Trend</h3>
+                <div id="monthlyTrendChart" class="w-full h-40 overflow-x-auto no-scrollbar"></div>
+            </div>
+
+            <!-- Scrollable 12-Month Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-navy text-white">
+                                <th class="px-3 py-2.5 font-bold whitespace-nowrap sticky left-0 bg-navy z-10">Month</th>
+                                <th class="px-3 py-2.5 font-bold text-right whitespace-nowrap">Earnings</th>
+                                <th class="px-3 py-2.5 font-bold text-right whitespace-nowrap">Cash In</th>
+                                <th class="px-3 py-2.5 font-bold text-right whitespace-nowrap">Expenses</th>
+                                <th class="px-3 py-2.5 font-bold text-right whitespace-nowrap">Fixed Share</th>
+                                <th class="px-3 py-2.5 font-bold text-right whitespace-nowrap">Profit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlyReportBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                        <tfoot id="monthlyReportFoot" class="bg-slate-50 font-extrabold border-t-2 border-slate-200 tabular-nums"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: SETTINGS ==================== -->
+        <section id="tab-settings" class="hidden space-y-4 animate-fade-in">
+            <form id="settingsForm" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-navy">Business &amp; Staff Names</h2>
+
+                <div>
+                    <label for="setBusinessName" class="block text-xs font-bold text-slate-600 mb-1">Business Name</label>
+                    <input type="text" id="setBusinessName" maxlength="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="setEmp1Name" class="block text-xs font-bold text-slate-600 mb-1">Employee 1 Name</label>
+                        <input type="text" id="setEmp1Name" maxlength="40" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="setEmp2Name" class="block text-xs font-bold text-slate-600 mb-1">Employee 2 Name</label>
+                        <input type="text" id="setEmp2Name" maxlength="40" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy mb-2.5">Fixed Monthly Costs (ZAR)</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="setTrackerCost" class="block text-xs font-bold text-slate-600 mb-1">Tracker / month</label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-3 text-sm font-bold text-slate-400">R</span>
+                                <input type="number" id="setTrackerCost" inputmode="decimal" step="0.01" min="0" class="w-full pl-7 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="setGitCost" class="block text-xs font-bold text-slate-600 mb-1">GIT Insurance / mo</label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-3 text-sm font-bold text-slate-400">R</span>
+                                <input type="number" id="setGitCost" inputmode="decimal" step="0.01" min="0" class="w-full pl-7 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto-calculated Fixed Cost Shares -->
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-600">Monthly fixed costs</span>
+                        <span id="calcFixedMonth" class="font-extrabold text-navy tabular-nums whitespace-nowrap">R 700.00</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-600">Weekly share (×12 ÷ 52)</span>
+                        <span id="calcFixedWeek" class="font-extrabold text-navy tabular-nums whitespace-nowrap">R 161.54</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-600">Daily share (÷ 30.33 / mo)</span>
+                        <span id="calcFixedDay" class="font-extrabold text-navy tabular-nums whitespace-nowrap">R 23.08</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-slate-800 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition">
+                    Save Settings
+                </button>
+            </form>
+
+            <!-- Data Backup -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-navy">Data Backup</h2>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Everything is saved automatically on your phone. Export a backup copy anytime.
+                </p>
+
+                <button id="exportTxCsvBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-between active:scale-[0.99] transition">
+                    <span>Export CSV Spreadsheet</span>
+                    <span>↓ .CSV</span>
+                </button>
+
+                <button id="exportBackupJsonBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-between active:scale-[0.99] transition">
+                    <span>Export JSON Backup</span>
+                    <span>↓ .JSON</span>
+                </button>
+
+                <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+                    <span>Import JSON Backup</span>
+                    <span>↑ .JSON</span>
+                    <input type="file" id="restoreJsonInput" accept="application/json,.json" class="hidden">
+                </label>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <button id="clearAllDataBtn" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition">
+                        Clear All Data
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (4 crisp, non-overlapping tabs) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
+        <div class="max-w-md mx-auto grid grid-cols-4 px-2 py-1.5">
+            <button data-tab="home" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-navy font-bold text-[11px] gap-1 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Home
+            </button>
+            <button data-tab="history" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold text-[11px] gap-1 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                History
+            </button>
+            <button data-tab="monthly" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold text-[11px] gap-1 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                Monthly
+            </button>
+            <button data-tab="settings" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold text-[11px] gap-1 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                Settings
+            </button>
+        </div>
+    </nav>
+
+    <!-- Bottom-Sheet Modal: Add / Edit Entry (Super Simple, No Odometer / Reference) -->
+    <div id="txModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+        <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 id="txModalTitle" class="text-base font-extrabold text-navy">Add Entry</h3>
+                <button id="closeTxModalBtn" aria-label="Close modal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <!-- Form Body -->
+            <form id="txForm" class="p-5 overflow-y-auto space-y-4">
+                <input type="hidden" id="txEditId">
+
+                <!-- 4 Plain-English Type Buttons (2x2 Grid for easy thumb tapping) -->
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">What happened?</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-form-type="EARNING" class="form-type-btn py-2.5 px-3 rounded-xl border text-left transition bg-emerald-600 text-white border-emerald-600">
+                            <div class="text-xs font-extrabold">Earning</div>
+                            <div class="text-[10px] opacity-90">Work done / billed</div>
+                        </button>
+                        <button type="button" data-form-type="PAYMENT" class="form-type-btn py-2.5 px-3 rounded-xl border text-left transition bg-slate-50 text-slate-700 border-slate-200">
+                            <div class="text-xs font-extrabold">Payment</div>
+                            <div class="text-[10px] opacity-80">Money received</div>
+                        </button>
+                        <button type="button" data-form-type="EXPENSE" class="form-type-btn py-2.5 px-3 rounded-xl border text-left transition bg-slate-50 text-slate-700 border-slate-200">
+                            <div class="text-xs font-extrabold">Expense</div>
+                            <div class="text-[10px] opacity-80">Money paid out</div>
+                        </button>
+                        <button type="button" data-form-type="LOSS" class="form-type-btn py-2.5 px-3 rounded-xl border text-left transition bg-slate-50 text-slate-700 border-slate-200">
+                            <div class="text-xs font-extrabold">Loss</div>
+                            <div class="text-[10px] opacity-80">Lost / damaged</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Large Amount Input -->
+                <div>
+                    <label for="txAmount" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Amount</label>
+                    <div class="relative flex items-center">
+                        <span class="absolute left-4 text-xl font-extrabold text-slate-400">R</span>
+                        <input type="number" id="txAmount" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-2xl font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                    </div>
+                </div>
+
+                <!-- Date & Category -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="txDate" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Date</label>
+                        <input type="date" id="txDate" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="txCategory" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Category</label>
+                        <select id="txCategory" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white"></select>
+                    </div>
+                </div>
+
+                <!-- Employee Selector (Highlighted prominently whenever Category === 'Wages') -->
+                <div id="employeeFieldWrap" class="rounded-2xl p-3 border border-slate-200 bg-slate-50 transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="txEmployee" class="block text-[11px] font-bold uppercase tracking-wide text-slate-600">Employee</label>
+                        <span id="employeeHelperBadge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">Required for Wages</span>
+                    </div>
+                    <p id="employeeHelperText" class="hidden text-xs font-semibold text-amber-900 mb-2">Which employee is this for?</p>
+                    <select id="txEmployee" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy"></select>
+                </div>
+
+                <!-- Payment Method -->
+                <div>
+                    <label for="txPaymentMethod" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Payment Method</label>
+                    <select id="txPaymentMethod" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                        <option value="Cash">Cash</option>
+                        <option value="EFT">EFT</option>
+                        <option value="Card">Card</option>
+                    </select>
+                </div>
+
+                <!-- Optional Short Note -->
+                <div>
+                    <label for="txNote" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Note <span class="font-normal text-slate-400">(optional)</span></label>
+                    <input type="text" id="txNote" placeholder="e.g., 18 drops, Diesel fill..." maxlength="80" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-navy focus:bg-white">
+                </div>
+
+                <!-- Full-width Cancel & Save Buttons -->
+                <div class="pt-1 grid grid-cols-2 gap-3">
+                    <button type="button" id="cancelTxModalBtn" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button>
+                    <button type="submit" id="saveTxBtn" class="w-full py-3.5 rounded-2xl bg-navy hover:bg-slate-800 text-white font-bold text-sm shadow-md active:scale-[0.98] transition">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl">
+            <h3 id="confirmTitle" class="text-base font-extrabold text-navy mb-1">Confirm</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 mb-5">Are you sure?</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="confirmCancelBtn" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Cancel</button>
+                <button id="confirmOkBtn" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold whitespace-nowrap"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const TX_KEY = 'delivery_biz_transactions_v2';
+            const SET_KEY = 'delivery_biz_settings_v2';
+
+            // Exact dynamic categories requested
+            const CATEGORIES = {
+                EXPENSE: ['Diesel', 'Wages', 'Maintenance', 'Tracker', 'GIT Insurance', 'Other'],
+                EARNING: ['Delivery Earning', 'Wages', 'Other'],
+                PAYMENT: ['Delivery Payment', 'Wages', 'Other'],
+                LOSS: ['Damaged Parcel', 'Lost Cash', 'Fine', 'Other']
+            };
+
+            const EXPENSE_CATS = ['Diesel', 'Wages', 'Maintenance', 'Tracker', 'GIT Insurance', 'Other'];
+
+            const DEFAULT_SETTINGS = {
+                businessName: 'Nkosi Courier',
+                employee1: 'Employee 1',
+                employee2: 'Employee 2',
+                trackerPerMonth: 200,
+                gitPerMonth: 500
+            };
+
+            // State
+            let settings = { ...DEFAULT_SETTINGS };
+            let transactions = [];
+            let activeTab = 'home';
+            let dashPeriod = 'weekly'; // 'daily' | 'weekly' | 'monthly'
+            let dashDate = todayStr();
+            let dashMonth = todayStr().slice(0, 7);
+            let reportStartMonth = todayStr().slice(0, 7);
+            let txFilter = 'ALL';
+            let txSearch = '';
+            let formType = 'EARNING';
+            let confirmCb = null;
+            let toastTimer = null;
+
+            // Date Helpers
+            function todayStr() {
+                return toYMD(new Date());
+            }
+            function toYMD(d) {
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            function parseYMD(str) {
+                const [y, m, d] = (str || todayStr()).split('-').map(Number);
+                return new Date(y, (m || 1) - 1, d || 1);
+            }
+            function getWeekStart(dateStr) {
+                const d = parseYMD(dateStr);
+                const day = d.getDay();
+                const diff = day === 0 ? -6 : 1 - day;
+                d.setDate(d.getDate() + diff);
+                return toYMD(d);
+            }
+            function addDays(dateStr, days) {
+                const d = parseYMD(dateStr);
+                d.setDate(d.getDate() + days);
+                return toYMD(d);
+            }
+            function addMonths(ym, count) {
+                const [y, m] = ym.split('-').map(Number);
+                const d = new Date(y, m - 1 + count, 1);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            }
+            function fmtShortDate(dateStr) {
+                return parseYMD(dateStr).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+            function fmtMonthLabel(ym) {
+                const [y, m] = ym.split('-').map(Number);
+                return new Date(y, m - 1, 1).toLocaleDateString('en-ZA', { month: 'short', year: 'numeric' });
+            }
+            function fmtZAR(val) {
+                const n = Number(val) || 0;
+                const abs = Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+                return n < 0 ? `-R ${abs}` : `R ${abs}`;
+            }
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str == null ? '' : String(str);
+                return div.innerHTML;
+            }
+
+            // Fixed Cost Shares (Monthly R700, Weekly R161.54, Daily R23.08 with defaults)
+            function fixedPerMonth() {
+                return (Number(settings.trackerPerMonth) || 0) + (Number(settings.gitPerMonth) || 0);
+            }
+            function fixedPerWeek() {
+                return (fixedPerMonth() * 12) / 52;
+            }
+            function fixedPerDay() {
+                return fixedPerWeek() / 7;
+            }
+
+            // Storage
+            function loadAll() {
+                try {
+                    const s = JSON.parse(localStorage.getItem(SET_KEY));
+                    if (s && typeof s === 'object') settings = { ...DEFAULT_SETTINGS, ...s };
+                } catch (e) {}
+                try {
+                    const t = JSON.parse(localStorage.getItem(TX_KEY));
+                    transactions = Array.isArray(t) ? t : [];
+                } catch (e) { transactions = []; }
+            }
+            function saveSettings() {
+                try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) {}
+            }
+            function saveTransactions() {
+                try { localStorage.setItem(TX_KEY, JSON.stringify(transactions)); } catch (e) {}
+            }
+            function generateTxId() {
+                let maxNum = 0;
+                transactions.forEach(t => {
+                    const m = /^TX-(\d+)$/.exec(t.id || '');
+                    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+                });
+                return `TX-${String(maxNum + 1).padStart(3, '0')}`;
+            }
+
+            // Toast & Confirm
+            function showToast(msg) {
+                if (toastTimer) clearTimeout(toastTimer);
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+            }
+            function openConfirm(title, msg, okText, cb) {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMessage').textContent = msg;
+                document.getElementById('confirmOkBtn').textContent = okText;
+                confirmCb = cb;
+                document.getElementById('confirmModal').classList.remove('hidden');
+            }
+            function closeConfirm() {
+                document.getElementById('confirmModal').classList.add('hidden');
+                confirmCb = null;
+            }
+
+            // Summarize period transactions
+            function summarize(txList, fixedShare) {
+                let earnings = 0, payments = 0, expenses = 0, losses = 0;
+                const expByCat = { 'Diesel': 0, 'Wages': 0, 'Maintenance': 0, 'Tracker': 0, 'GIT Insurance': 0, 'Other': 0 };
+                let emp1Wages = 0, emp2Wages = 0, unassignedWages = 0;
+
+                const e1Name = settings.employee1 || 'Employee 1';
+                const e2Name = settings.employee2 || 'Employee 2';
+
+                txList.forEach(t => {
+                    const amt = Number(t.amount) || 0;
+                    if (t.type === 'EARNING') earnings += amt;
+                    else if (t.type === 'PAYMENT') payments += amt;
+                    else if (t.type === 'LOSS') losses += amt;
+                    else if (t.type === 'EXPENSE') {
+                        expenses += amt;
+                        const cat = expByCat.hasOwnProperty(t.category) ? t.category : 'Other';
+                        expByCat[cat] += amt;
+                    }
+
+                    // Wages breakdown tracks Wages across Expense, Earning, or Payment
+                    if (t.category === 'Wages') {
+                        if (t.employeeSlot === 'emp1' || t.employee === e1Name || t.employee === 'Employee 1') emp1Wages += amt;
+                        else if (t.employeeSlot === 'emp2' || t.employee === e2Name || t.employee === 'Employee 2') emp2Wages += amt;
+                        else unassignedWages += amt;
+                    }
+                });
+
+                const estProfit = earnings - expenses - losses - fixedShare;
+                const cashNet = payments - expenses;
+                const totalWages = emp1Wages + emp2Wages + unassignedWages;
+
+                return {
+                    earnings, payments, expenses, losses, fixedShare,
+                    estProfit, cashNet, expByCat,
+                    emp1Wages, emp2Wages, unassignedWages, totalWages
+                };
+            }
+
+            // Resolve display employee name from transaction
+            function getDisplayEmployee(t) {
+                if (t.employeeSlot === 'emp1') return settings.employee1 || 'Employee 1';
+                if (t.employeeSlot === 'emp2') return settings.employee2 || 'Employee 2';
+                return t.employee || '';
+            }
+
+            // ==================== NAVIGATION ====================
+            function renderHeader() {
+                document.getElementById('headerBusinessName').textContent = settings.businessName || 'Nkosi Courier';
+            }
+
+            function switchTab(tab) {
+                activeTab = tab;
+                ['home', 'history', 'monthly', 'settings'].forEach(id => {
+                    document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tab);
+                });
+                document.querySelectorAll('.nav-tab').forEach(btn => {
+                    const isAct = btn.dataset.tab === tab;
+                    btn.className = isAct
+                        ? 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-navy font-bold text-[11px] gap-1 transition'
+                        : 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold text-[11px] gap-1 transition';
+                });
+                if (tab === 'home') renderHome();
+                else if (tab === 'history') renderHistory();
+                else if (tab === 'monthly') renderMonthlyReport();
+                else if (tab === 'settings') renderSettings();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ==================== TAB 1: HOME ====================
+            function renderHome() {
+                document.querySelectorAll('.period-btn').forEach(btn => {
+                    const act = btn.dataset.period === dashPeriod;
+                    btn.className = act
+                        ? 'period-btn py-2 rounded-lg text-xs font-bold transition bg-navy text-white shadow-sm'
+                        : 'period-btn py-2 rounded-lg text-xs font-bold transition text-slate-600';
+                });
+
+                const dPicker = document.getElementById('dashboardDatePicker');
+                const mPicker = document.getElementById('dashboardMonthPicker');
+                const pLabel = document.getElementById('periodDisplayLabel');
+                const cBadge = document.getElementById('chartPeriodBadge');
+
+                let filteredTx = [];
+                let fixedShare = 0;
+
+                if (dashPeriod === 'daily') {
+                    dPicker.classList.remove('hidden');
+                    mPicker.classList.add('hidden');
+                    dPicker.value = dashDate;
+                    pLabel.textContent = fmtShortDate(dashDate);
+                    cBadge.textContent = 'This Day';
+                    filteredTx = transactions.filter(t => t.date === dashDate);
+                    fixedShare = fixedPerDay();
+                } else if (dashPeriod === 'weekly') {
+                    dPicker.classList.remove('hidden');
+                    mPicker.classList.add('hidden');
+                    dPicker.value = dashDate;
+                    const ws = getWeekStart(dashDate);
+                    const we = addDays(ws, 6);
+                    pLabel.textContent = `${fmtShortDate(ws)} – ${fmtShortDate(we)}`;
+                    cBadge.textContent = 'This Week';
+                    filteredTx = transactions.filter(t => getWeekStart(t.date) === ws);
+                    fixedShare = fixedPerWeek();
+                } else {
+                    dPicker.classList.add('hidden');
+                    mPicker.classList.remove('hidden');
+                    mPicker.value = dashMonth;
+                    pLabel.textContent = fmtMonthLabel(dashMonth);
+                    cBadge.textContent = 'This Month';
+                    filteredTx = transactions.filter(t => (t.date || '').slice(0, 7) === dashMonth);
+                    fixedShare = fixedPerMonth();
+                }
+
+                const s = summarize(filteredTx, fixedShare);
+
+                // Estimated Profit
+                const profitEl = document.getElementById('dashEstProfit');
+                const badgeEl = document.getElementById('dashProfitBadge');
+                profitEl.textContent = fmtZAR(s.estProfit);
+                if (s.estProfit > 0) {
+                    profitEl.className = 'text-4xl font-extrabold tracking-tight tabular-nums whitespace-nowrap mb-1 text-emerald-300';
+                    badgeEl.textContent = 'Profit';
+                    badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 whitespace-nowrap';
+                } else if (s.estProfit < 0) {
+                    profitEl.className = 'text-4xl font-extrabold tracking-tight tabular-nums whitespace-nowrap mb-1 text-rose-300';
+                    badgeEl.textContent = 'Loss';
+                    badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 whitespace-nowrap';
+                } else {
+                    profitEl.className = 'text-4xl font-extrabold tracking-tight tabular-nums whitespace-nowrap mb-1 text-white';
+                    badgeEl.textContent = 'Balanced';
+                    badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-200 whitespace-nowrap';
+                }
+
+                // 3-Column Cash Cards
+                document.getElementById('cashInVal').textContent = fmtZAR(s.payments);
+                document.getElementById('cashOutVal').textContent = fmtZAR(s.expenses);
+                const netEl = document.getElementById('netCashVal');
+                netEl.textContent = fmtZAR(s.cashNet);
+                netEl.className = `text-sm font-extrabold tabular-nums whitespace-nowrap ${s.cashNet >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+
+                // Earnings & Operations
+                document.getElementById('opsEarnings').textContent = fmtZAR(s.earnings);
+                document.getElementById('opsPayments').textContent = fmtZAR(s.payments);
+                document.getElementById('opsExpenses').textContent = fmtZAR(s.expenses);
+                document.getElementById('opsLosses').textContent = fmtZAR(s.losses);
+                document.getElementById('opsFixedShare').textContent = fmtZAR(s.fixedShare);
+
+                // Expenses by Category
+                document.getElementById('expTotalBadge').textContent = `Total: ${fmtZAR(s.expenses)}`;
+                const expList = document.getElementById('expenseBreakdownList');
+                expList.innerHTML = '';
+                EXPENSE_CATS.forEach(cat => {
+                    const amt = s.expByCat[cat] || 0;
+                    const pct = s.expenses > 0 ? Math.round((amt / s.expenses) * 100) : 0;
+                    const row = document.createElement('div');
+                    row.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                            <span class="font-semibold text-slate-700 truncate">${cat}</span>
+                            <span class="font-bold text-slate-900 tabular-nums whitespace-nowrap shrink-0">${fmtZAR(amt)} <span class="text-slate-400 font-semibold">(${pct}%)</span></span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full bg-navy transition-all duration-300" style="width:${pct}%"></div>
+                        </div>
+                    `;
+                    expList.appendChild(row);
+                });
+
+                // Wages Breakdown
+                document.getElementById('wagesEmp1Label').textContent = settings.employee1 || 'Employee 1';
+                document.getElementById('wagesEmp2Label').textContent = settings.employee2 || 'Employee 2';
+                document.getElementById('wagesEmp1Amount').textContent = fmtZAR(s.emp1Wages);
+                document.getElementById('wagesEmp2Amount').textContent = fmtZAR(s.emp2Wages);
+                document.getElementById('wagesUnassignedAmount').textContent = fmtZAR(s.unassignedWages);
+                document.getElementById('wagesTotalAmount').textContent = fmtZAR(s.totalWages);
+
+                renderHomeBarChart(s);
+            }
+
+            function renderHomeBarChart(s) {
+                const container = document.getElementById('dashBarChart');
+                const items = [
+                    { label: 'Money In', val: s.payments + s.earnings > 0 && s.payments === 0 ? s.earnings : s.payments, color: '#059669' },
+                    { label: 'Money Out', val: s.expenses + s.losses + s.fixedShare, color: '#dc2626' },
+                    { label: 'Profit', val: s.estProfit, color: s.estProfit >= 0 ? '#0B2545' : '#e11d48' }
+                ];
+                const maxAbs = Math.max(100, ...items.map(i => Math.abs(i.val)));
+                const w = 300, h = 148, baseline = 104, maxBarH = 74;
+
+                let svg = `<line x1="16" y1="${baseline}" x2="${w - 16}" y2="${baseline}" stroke="#cbd5e1" stroke-width="1.5" />`;
+                const slot = (w - 32) / items.length;
+                items.forEach((it, idx) => {
+                    const cx = 16 + slot * idx + slot / 2;
+                    const barW = 54;
+                    const bh = Math.max(it.val === 0 ? 0 : 4, Math.round((Math.abs(it.val) / maxAbs) * maxBarH));
+                    const y = it.val >= 0 ? baseline - bh : baseline;
+                    const labelY = it.val >= 0 ? y - 6 : Math.min(baseline + bh + 12, h - 16);
+                    const shortVal = Math.abs(it.val) >= 1000
+                        ? `${it.val < 0 ? '-' : ''}R${(Math.abs(it.val) / 1000).toFixed(1)}k`
+                        : `${it.val < 0 ? '-' : ''}R${Math.round(Math.abs(it.val))}`;
+                    svg += `
+                        <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${bh}" rx="8" fill="${it.color}" opacity="0.92" />
+                        <text x="${cx}" y="${Math.max(12, labelY)}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">${shortVal}</text>
+                        <text x="${cx}" y="${h - 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${it.label}</text>
+                    `;
+                });
+
+                container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-full">${svg}</svg>`;
+            }
+
+            // ==================== TAB 2: HISTORY ====================
+            function renderHistory() {
+                document.querySelectorAll('.tx-filter-pill').forEach(pill => {
+                    const act = pill.dataset.txFilter === txFilter;
+                    pill.className = act
+                        ? 'tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-navy text-white whitespace-nowrap shadow-sm transition'
+                        : 'tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition';
+                });
+
+                const q = txSearch.trim().toLowerCase();
+                const list = transactions
+                    .filter(t => txFilter === 'ALL' ? true : t.type === txFilter)
+                    .filter(t => {
+                        if (!q) return true;
+                        const empName = getDisplayEmployee(t);
+                        const hay = `${t.category} ${t.note || ''} ${empName} ${t.paymentMethod} ${t.type}`.toLowerCase();
+                        return hay.includes(q);
+                    })
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+                document.getElementById('txCountLabel').textContent = `${list.length} ${list.length === 1 ? 'entry' : 'entries'}`;
+                const wrap = document.getElementById('transactionsList');
+                wrap.innerHTML = '';
+
+                if (list.length === 0) {
+                    wrap.innerHTML = `
+                        <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+                            <p class="text-sm font-semibold text-slate-500">No entries yet.</p>
+                            <p class="text-xs text-slate-400 mt-1">Tap <strong>+ Add</strong> to record your first entry.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const badgeStyles = {
+                    EARNING: 'bg-emerald-100 text-emerald-800',
+                    PAYMENT: 'bg-sky-100 text-sky-800',
+                    EXPENSE: 'bg-amber-100 text-amber-800',
+                    LOSS: 'bg-rose-100 text-rose-800'
+                };
+                const typeLabels = {
+                    EARNING: 'Earning',
+                    PAYMENT: 'Payment',
+                    EXPENSE: 'Expense',
+                    LOSS: 'Loss'
+                };
+                const amtStyles = {
+                    EARNING: 'text-emerald-700',
+                    PAYMENT: 'text-sky-700',
+                    EXPENSE: 'text-rose-600',
+                    LOSS: 'text-rose-700'
+                };
+
+                list.forEach(t => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2';
+                    const isOut = t.type === 'EXPENSE' || t.type === 'LOSS';
+                    const empName = getDisplayEmployee(t);
+                    const metaParts = [t.paymentMethod, empName].filter(Boolean).join(' • ');
+
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeStyles[t.type] || 'bg-slate-100 text-slate-700'}">${typeLabels[t.type] || escapeHtml(t.type)}</span>
+                                    <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.category)}</span>
+                                </div>
+                                ${t.note ? `<p class="text-xs text-slate-600 font-medium mt-1">${escapeHtml(t.note)}</p>` : ''}
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-sm font-extrabold tabular-nums whitespace-nowrap ${amtStyles[t.type] || 'text-slate-900'}">${isOut ? '-' : ''}${fmtZAR(t.amount)}</div>
+                                <div class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">${fmtShortDate(t.date)}</div>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                            <span class="truncate font-medium">${escapeHtml(metaParts)}</span>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button data-edit-id="${escapeHtml(t.id)}" class="font-bold text-navy hover:underline">Edit</button>
+                                <button data-del-id="${escapeHtml(t.id)}" class="font-bold text-rose-600 hover:underline">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                    wrap.appendChild(card);
+                });
+            }
+
+            // ==================== TAB 3: MONTHLY REPORT ====================
+            function getMonthlyRows() {
+                const rows = [];
+                const fm = fixedPerMonth();
+                for (let i = 0; i < 12; i++) {
+                    const ym = addMonths(reportStartMonth, i);
+                    const monthTx = transactions.filter(t => (t.date || '').slice(0, 7) === ym);
+                    const s = summarize(monthTx, fm);
+                    rows.push({ ym, label: fmtMonthLabel(ym), ...s });
+                }
+                return rows;
+            }
+
+            function renderMonthlyReport() {
+                document.getElementById('reportStartMonthInput').value = reportStartMonth;
+                const rows = getMonthlyRows();
+                const tbody = document.getElementById('monthlyReportBody');
+                const tfoot = document.getElementById('monthlyReportFoot');
+                tbody.innerHTML = '';
+
+                let totE = 0, totP = 0, totEx = 0, totF = 0, totPr = 0;
+                rows.forEach(r => {
+                    totE += r.earnings; totP += r.payments; totEx += r.expenses;
+                    totF += r.fixedShare; totPr += r.estProfit;
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50';
+                    tr.innerHTML = `
+                        <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap sticky left-0 bg-white">${r.label}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap text-emerald-700 font-semibold">${fmtZAR(r.earnings)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap text-sky-700 font-semibold">${fmtZAR(r.payments)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap text-slate-700">${fmtZAR(r.expenses)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap text-slate-500">${fmtZAR(r.fixedShare)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap font-bold ${r.estProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtZAR(r.estProfit)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                tfoot.innerHTML = `
+                    <tr>
+                        <td class="px-3 py-2.5 sticky left-0 bg-slate-50 text-navy whitespace-nowrap">Total</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap">${fmtZAR(totE)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap">${fmtZAR(totP)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap">${fmtZAR(totEx)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap">${fmtZAR(totF)}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap ${totPr >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtZAR(totPr)}</td>
+                    </tr>
+                `;
+
+                const chartWrap = document.getElementById('monthlyTrendChart');
+                const maxAbs = Math.max(200, ...rows.map(r => Math.abs(r.estProfit)));
+                const cw = 520, ch = 140, mid = 82, maxH = 56;
+                const step = (cw - 32) / 12;
+                let svg = `<line x1="16" y1="${mid}" x2="${cw - 16}" y2="${mid}" stroke="#cbd5e1" stroke-width="1.5" />`;
+                rows.forEach((r, i) => {
+                    const cx = 16 + i * step + step / 2;
+                    const bh = Math.max(r.estProfit === 0 ? 0 : 3, Math.round((Math.abs(r.estProfit) / maxAbs) * maxH));
+                    const y = r.estProfit >= 0 ? mid - bh : mid;
+                    const col = r.estProfit >= 0 ? '#059669' : '#e11d48';
+                    const shortM = r.label.split(' ')[0];
+                    svg += `
+                        <rect x="${cx - 10}" y="${y}" width="20" height="${bh}" rx="4" fill="${col}" opacity="0.88" />
+                        <text x="${cx}" y="${ch - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="#64748b">${shortM}</text>
+                    `;
+                });
+                chartWrap.innerHTML = `<svg viewBox="0 0 ${cw} ${ch}" class="min-w-[460px] w-full h-full">${svg}</svg>`;
+            }
+
+            // ==================== TAB 4: SETTINGS ====================
+            function renderSettings() {
+                document.getElementById('setBusinessName').value = settings.businessName;
+                document.getElementById('setEmp1Name').value = settings.employee1;
+                document.getElementById('setEmp2Name').value = settings.employee2;
+                document.getElementById('setTrackerCost').value = Number(settings.trackerPerMonth).toFixed(2);
+                document.getElementById('setGitCost').value = Number(settings.gitPerMonth).toFixed(2);
+                updateFixedPreview();
+            }
+            function updateFixedPreview() {
+                const tr = parseFloat(document.getElementById('setTrackerCost').value) || 0;
+                const gt = parseFloat(document.getElementById('setGitCost').value) || 0;
+                const mo = tr + gt;
+                const wk = (mo * 12) / 52;
+                const dy = wk / 7;
+                document.getElementById('calcFixedMonth').textContent = fmtZAR(mo);
+                document.getElementById('calcFixedWeek').textContent = fmtZAR(wk);
+                document.getElementById('calcFixedDay').textContent = fmtZAR(dy);
+            }
+
+            // ==================== MODAL: ADD / EDIT ENTRY ====================
+            function highlightEmployeeForWages(shouldFocus = false) {
+                const cat = document.getElementById('txCategory').value;
+                const wrap = document.getElementById('employeeFieldWrap');
+                const badge = document.getElementById('employeeHelperBadge');
+                const helper = document.getElementById('employeeHelperText');
+                const selectEl = document.getElementById('txEmployee');
+
+                if (cat === 'Wages') {
+                    wrap.className = 'rounded-2xl p-3 border-2 border-amber-400 bg-amber-50 transition-all shadow-sm';
+                    badge.classList.remove('hidden');
+                    helper.classList.remove('hidden');
+                    if (shouldFocus) setTimeout(() => selectEl.focus(), 60);
+                } else {
+                    wrap.className = 'rounded-2xl p-3 border border-slate-200 bg-slate-50 transition-all';
+                    badge.classList.add('hidden');
+                    helper.classList.add('hidden');
+                }
+            }
+
+            function setModalType(type) {
+                formType = type;
+                const styles = {
+                    EARNING: 'bg-emerald-600 text-white border-emerald-600',
+                    PAYMENT: 'bg-sky-600 text-white border-sky-600',
+                    EXPENSE: 'bg-amber-600 text-white border-amber-600',
+                    LOSS: 'bg-rose-600 text-white border-rose-600'
+                };
+                document.querySelectorAll('.form-type-btn').forEach(b => {
+                    const t = b.dataset.formType;
+                    b.className = `form-type-btn py-2.5 px-3 rounded-xl border text-left transition ${t === type ? styles[t] : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+                });
+
+                const catSel = document.getElementById('txCategory');
+                const prev = catSel.value;
+                catSel.innerHTML = (CATEGORIES[type] || []).map(c => `<option value="${c}">${c}</option>`).join('');
+                if ((CATEGORIES[type] || []).includes(prev)) catSel.value = prev;
+                highlightEmployeeForWages(false);
+            }
+
+            function populateEmployeeSelect(selectedSlot = 'none') {
+                const sel = document.getElementById('txEmployee');
+                const e1 = settings.employee1 || 'Employee 1';
+                const e2 = settings.employee2 || 'Employee 2';
+                sel.innerHTML = `
+                    <option value="none">None</option>
+                    <option value="emp1">${escapeHtml(e1)}</option>
+                    <option value="emp2">${escapeHtml(e2)}</option>
+                `;
+                if (selectedSlot === 'emp1' || selectedSlot === e1) sel.value = 'emp1';
+                else if (selectedSlot === 'emp2' || selectedSlot === e2) sel.value = 'emp2';
+                else sel.value = 'none';
+            }
+
+            function openTxModal(editTx = null) {
+                document.getElementById('txModal').classList.remove('hidden');
+                if (editTx) {
+                    document.getElementById('txModalTitle').textContent = 'Edit Entry';
+                    document.getElementById('txEditId').value = editTx.id;
+                    document.getElementById('txDate').value = editTx.date;
+                    setModalType(editTx.type);
+                    document.getElementById('txCategory').value = editTx.category;
+                    document.getElementById('txAmount').value = Number(editTx.amount).toFixed(2);
+                    document.getElementById('txPaymentMethod').value = editTx.paymentMethod || 'Cash';
+                    populateEmployeeSelect(editTx.employeeSlot || editTx.employee || 'none');
+                    document.getElementById('txNote').value = editTx.note || '';
+                    document.getElementById('saveTxBtn').textContent = 'Update';
+                    highlightEmployeeForWages(false);
+                } else {
+                    document.getElementById('txModalTitle').textContent = 'Add Entry';
+                    document.getElementById('txEditId').value = '';
+                    document.getElementById('txDate').value = todayStr();
+                    setModalType('EARNING');
+                    document.getElementById('txAmount').value = '';
+                    document.getElementById('txPaymentMethod').value = 'Cash';
+                    populateEmployeeSelect('none');
+                    document.getElementById('txNote').value = '';
+                    document.getElementById('saveTxBtn').textContent = 'Save';
+                    highlightEmployeeForWages(false);
+                }
+            }
+
+            function closeTxModal() {
+                document.getElementById('txModal').classList.add('hidden');
+            }
+
+            // ==================== EXPORTS ====================
+            function downloadFile(filename, content, mime) {
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+            function csvCell(v) {
+                return `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+            }
+            function exportTransactionsCsv() {
+                if (transactions.length === 0) { showToast('No entries to export.'); return; }
+                const headers = ['Date', 'Type', 'Category', 'Employee', 'Payment Method', 'Amount (ZAR)', 'Note'];
+                const rows = transactions
+                    .slice()
+                    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+                    .map(t => [
+                        t.date, t.type, t.category, getDisplayEmployee(t),
+                        t.paymentMethod || '', Number(t.amount).toFixed(2), t.note || ''
+                    ].map(csvCell).join(','));
+                downloadFile(`nkosi-courier-transactions-${todayStr()}.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+                showToast('CSV exported!');
+            }
+            function exportMonthlyCsv() {
+                const rows = getMonthlyRows();
+                const headers = ['Month', 'Earnings', 'Cash In', 'Expenses', 'Fixed Share', 'Profit'];
+                const body = rows.map(r => [
+                    r.label, r.earnings.toFixed(2), r.payments.toFixed(2),
+                    r.expenses.toFixed(2), r.fixedShare.toFixed(2), r.estProfit.toFixed(2)
+                ].map(csvCell).join(','));
+                downloadFile(`nkosi-courier-monthly-report-${reportStartMonth}.csv`, [headers.join(','), ...body].join('\n'), 'text/csv;charset=utf-8;');
+                showToast('Monthly CSV exported!');
+            }
+            function exportBackupJson() {
+                const payload = { version: 2, exportedAt: new Date().toISOString(), settings, transactions };
+                downloadFile(`nkosi-courier-backup-${todayStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+                showToast('JSON backup saved!');
+            }
+
+            // ==================== EVENT WIRING ====================
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            document.getElementById('headerQuickAddBtn').addEventListener('click', () => openTxModal(null));
+            document.getElementById('openAddModalBtn').addEventListener('click', () => openTxModal(null));
+            document.getElementById('closeTxModalBtn').addEventListener('click', closeTxModal);
+            document.getElementById('cancelTxModalBtn').addEventListener('click', closeTxModal);
+
+            document.querySelectorAll('.form-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => setModalType(btn.dataset.formType));
+            });
+            document.getElementById('txCategory').addEventListener('change', () => highlightEmployeeForWages(true));
+
+            document.getElementById('txForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const amount = parseFloat(document.getElementById('txAmount').value);
+                if (isNaN(amount) || amount <= 0) { showToast('Enter a valid amount.'); return; }
+                const editId = document.getElementById('txEditId').value;
+                const slot = document.getElementById('txEmployee').value;
+                const empName = slot === 'emp1' ? (settings.employee1 || 'Employee 1') : slot === 'emp2' ? (settings.employee2 || 'Employee 2') : '';
+
+                const txObj = {
+                    id: editId || generateTxId(),
+                    date: document.getElementById('txDate').value || todayStr(),
+                    type: formType,
+                    category: document.getElementById('txCategory').value,
+                    amount: Math.round(amount * 100) / 100,
+                    paymentMethod: document.getElementById('txPaymentMethod').value,
+                    employeeSlot: slot,
+                    employee: empName,
+                    note: document.getElementById('txNote').value.trim(),
+                    createdAt: Date.now()
+                };
+
+                if (editId) {
+                    const idx = transactions.findIndex(t => t.id === editId);
+                    if (idx !== -1) {
+                        txObj.createdAt = transactions[idx].createdAt || Date.now();
+                        transactions[idx] = txObj;
+                    }
+                    showToast('Entry updated!');
+                } else {
+                    transactions.push(txObj);
+                    showToast('Entry saved!');
+                }
+
+                saveTransactions();
+                closeTxModal();
+                renderHome();
+                if (activeTab === 'history') renderHistory();
+                if (activeTab === 'monthly') renderMonthlyReport();
+            });
+
+            // Home Period Switcher
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.addEventListener('click', () => { dashPeriod = btn.dataset.period; renderHome(); });
+            });
+            document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+                if (dashPeriod === 'daily') dashDate = addDays(dashDate, -1);
+                else if (dashPeriod === 'weekly') dashDate = addDays(dashDate, -7);
+                else dashMonth = addMonths(dashMonth, -1);
+                renderHome();
+            });
+            document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+                if (dashPeriod === 'daily') dashDate = addDays(dashDate, 1);
+                else if (dashPeriod === 'weekly') dashDate = addDays(dashDate, 7);
+                else dashMonth = addMonths(dashMonth, 1);
+                renderHome();
+            });
+            document.getElementById('dashboardDatePicker').addEventListener('change', (e) => {
+                if (e.target.value) { dashDate = e.target.value; renderHome(); }
+            });
+            document.getElementById('dashboardMonthPicker').addEventListener('change', (e) => {
+                if (e.target.value) { dashMonth = e.target.value; renderHome(); }
+            });
+
+            // History Search, Filter, Edit, Delete
+            document.getElementById('txSearchInput').addEventListener('input', (e) => {
+                txSearch = e.target.value;
+                renderHistory();
+            });
+            document.querySelectorAll('.tx-filter-pill').forEach(pill => {
+                pill.addEventListener('click', () => { txFilter = pill.dataset.txFilter; renderHistory(); });
+            });
+            document.getElementById('transactionsList').addEventListener('click', (e) => {
+                const editBtn = e.target.closest('[data-edit-id]');
+                const delBtn = e.target.closest('[data-del-id]');
+                if (editBtn) {
+                    const tx = transactions.find(t => t.id === editBtn.dataset.editId);
+                    if (tx) openTxModal(tx);
+                } else if (delBtn) {
+                    const id = delBtn.dataset.delId;
+                    openConfirm('Delete Entry?', 'Remove this entry permanently?', 'Delete', () => {
+                        transactions = transactions.filter(t => t.id !== id);
+                        saveTransactions();
+                        renderHistory();
+                        renderHome();
+                        showToast('Entry deleted.');
+                    });
+                }
+            });
+
+            // Monthly Report
+            document.getElementById('reportStartMonthInput').addEventListener('change', (e) => {
+                if (e.target.value) { reportStartMonth = e.target.value; renderMonthlyReport(); }
+            });
+            document.getElementById('exportMonthlyCsvBtn').addEventListener('click', exportMonthlyCsv);
+            document.getElementById('txExportCsvShortcut').addEventListener('click', exportTransactionsCsv);
+
+            // Settings
+            document.getElementById('setTrackerCost').addEventListener('input', updateFixedPreview);
+            document.getElementById('setGitCost').addEventListener('input', updateFixedPreview);
+            document.getElementById('settingsForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                settings.businessName = document.getElementById('setBusinessName').value.trim() || 'Nkosi Courier';
+                settings.employee1 = document.getElementById('setEmp1Name').value.trim() || 'Employee 1';
+                settings.employee2 = document.getElementById('setEmp2Name').value.trim() || 'Employee 2';
+                settings.trackerPerMonth = Math.max(0, parseFloat(document.getElementById('setTrackerCost').value) || 0);
+                settings.gitPerMonth = Math.max(0, parseFloat(document.getElementById('setGitCost').value) || 0);
+                saveSettings();
+                renderHeader();
+                renderHome();
+                if (activeTab === 'history') renderHistory();
+                showToast('Settings saved!');
+            });
+
+            document.getElementById('exportTxCsvBtn').addEventListener('click', exportTransactionsCsv);
+            document.getElementById('exportBackupJsonBtn').addEventListener('click', exportBackupJson);
+            document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const data = JSON.parse(reader.result);
+                        if (data.settings && typeof data.settings === 'object') {
+                            settings = { ...DEFAULT_SETTINGS, ...data.settings };
+                            saveSettings();
+                        }
+                        if (Array.isArray(data.transactions)) {
+                            transactions = data.transactions;
+                            saveTransactions();
+                        }
+                        renderHeader();
+                        renderHome();
+                        renderSettings();
+                        showToast('Backup restored!');
+                    } catch (err) {
+                        showToast('Invalid JSON file.');
+                    }
+                    e.target.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+                openConfirm('Clear All Data?', 'This will delete all entries and reset settings on this phone.', 'Clear All', () => {
+                    transactions = [];
+                    settings = { ...DEFAULT_SETTINGS };
+                    saveTransactions();
+                    saveSettings();
+                    renderHeader();
+                    renderSettings();
+                    renderHome();
+                    showToast('All data cleared.');
+                });
+            });
+
+            document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+            document.getElementById('confirmOkBtn').addEventListener('click', () => {
+                if (typeof confirmCb === 'function') confirmCb();
+                closeConfirm();
+            });
+
+            // Init
+            loadAll();
+            renderHeader();
+            renderHome();
+        })();
+    </script>
+</body>
+</html>
